@@ -68,22 +68,10 @@ public class OrderSummary {
    * @return the formatted summary, with lines separated by {@code \n}
    */
   public static String summarize(String customer, String[] itemNames, double[] itemPrices) {
-    // TODO (Slide Statements, 13.6): these three declarations are a long way from
-    //      the code that first uses them. Slide each one down to its first use.
-    double subtotal = 0.0;
-    int premiumCount = 0;
+    double subtotal = calculateSubtotal(itemPrices);
+    int premiumCount = countPremiumItems(itemPrices);
+
     double discount = 0.0;
-
-    // TODO (Split Loop, 13.5): this single loop does two unrelated jobs —
-    //      accumulating the subtotal and counting premium items. Split it into
-    //      two loops, then consider Extract Method (13.2) on each one.
-    for (int i = 0; i < itemPrices.length; i++) {
-      subtotal += itemPrices[i];
-      if (itemPrices[i] >= PREMIUM_PRICE) {
-        premiumCount++;
-      }
-    }
-
     if (subtotal > DISCOUNT_THRESHOLD) {
       discount = subtotal * DISCOUNT_RATE;
     }
@@ -107,5 +95,35 @@ public class OrderSummary {
     report.append(String.format(Locale.US, "Tax: $%.2f\n", tax));
     report.append(String.format(Locale.US, "Total: $%.2f", total));
     return report.toString();
+  }
+
+  /**
+   * Returns the sum of all item prices.
+   *
+   * @param itemPrices the price of each item
+   * @return the total of the prices before any discount or tax
+   */
+  private static double calculateSubtotal(double[] itemPrices) {
+    double subtotal = 0.0;
+    for (double price : itemPrices) {
+      subtotal += price;
+    }
+    return subtotal;
+  }
+
+  /**
+   * Returns how many items cost at least {@link #PREMIUM_PRICE}.
+   *
+   * @param itemPrices the price of each item
+   * @return the number of premium items
+   */
+  private static int countPremiumItems(double[] itemPrices) {
+    int premiumCount = 0;
+    for (double price : itemPrices) {
+      if (price >= PREMIUM_PRICE) {
+        premiumCount++;
+      }
+    }
+    return premiumCount;
   }
 }
